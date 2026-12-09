@@ -1,4 +1,4 @@
-package nodejs_test
+package nodejs
 
 import (
 	"fmt"
@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/quay/claircore"
-	"github.com/quay/claircore/nodejs"
 	"github.com/quay/claircore/test"
 
 	"github.com/google/go-cmp/cmp"
@@ -14,6 +13,8 @@ import (
 
 func TestScanLocal(t *testing.T) {
 	t.Parallel()
+	ctx, span := tracer.Start(test.RootContext(t), t.Name())
+	defer span.End()
 
 	table := []struct {
 		name      string
@@ -45,14 +46,15 @@ func TestScanLocal(t *testing.T) {
 	}
 	for _, tt := range table {
 		t.Run(tt.name, func(t *testing.T) {
+			ctx, span := tracer.Start(ctx, t.Name())
+			defer span.End()
 			file, err := os.Open(tt.layerPath)
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer file.Close()
 
-			ctx := test.Logging(t)
-			scanner := &nodejs.Scanner{}
+			scanner := &Scanner{}
 			var l claircore.Layer
 			err = l.Init(ctx, &claircore.LayerDescription{
 				Digest:    "sha256:1e1bb6832aca0391eefafc58fd9a6b77d728eab3195c536562a86f15b06aed92",

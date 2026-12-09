@@ -11,7 +11,8 @@ import (
 
 func TestCoalescer(t *testing.T) {
 	t.Parallel()
-	ctx := test.Logging(t)
+	ctx, span := tracer.Start(test.RootContext(t), t.Name())
+	defer span.End()
 	coalescer := &coalescer{}
 	pkgs := test.GenUniquePackages(6)
 	repo := []*claircore.Repository{&Repository}

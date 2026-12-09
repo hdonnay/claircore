@@ -1,7 +1,6 @@
 package nodejs
 
 import (
-	"context"
 	"testing"
 
 	"github.com/Masterminds/semver"
@@ -10,12 +9,14 @@ import (
 	"github.com/package-url/packageurl-go"
 
 	"github.com/quay/claircore"
+	"github.com/quay/claircore/test"
 	"github.com/quay/claircore/toolkit/types"
 )
 
 func TestRoundTripIndexRecordNodeJS(t *testing.T) {
 	t.Parallel()
-	ctx := context.Background()
+	ctx, span := tracer.Start(test.RootContext(t), t.Name())
+	defer span.End()
 
 	tests := []struct {
 		name    string
@@ -64,6 +65,8 @@ func TestRoundTripIndexRecordNodeJS(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
+			ctx, span := tracer.Start(ctx, t.Name())
+			defer span.End()
 
 			// Align expected NormalizedVersion with GeneratePURL/ParsePURL behaviour.
 			if v, err := semver.NewVersion(tc.ir.Package.Version); err == nil {
@@ -95,7 +98,8 @@ func TestRoundTripIndexRecordNodeJS(t *testing.T) {
 
 func TestGeneratePURL(t *testing.T) {
 	t.Parallel()
-	ctx := context.Background()
+	ctx, span := tracer.Start(test.RootContext(t), t.Name())
+	defer span.End()
 	tests := []struct {
 		name string
 		ir   *claircore.IndexRecord
@@ -118,6 +122,8 @@ func TestGeneratePURL(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			ctx, span := tracer.Start(ctx, t.Name())
+			defer span.End()
 			// Ensure NormalizedVersion is set since GeneratePURL uses it.
 			if v, err := semver.NewVersion(tc.ir.Package.Version); err == nil {
 				tc.ir.Package.NormalizedVersion = claircore.FromSemver(v)
