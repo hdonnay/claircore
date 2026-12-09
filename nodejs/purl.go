@@ -19,6 +19,8 @@ const (
 // GeneratePURL generates a Node.js PURL for a given [claircore.IndexRecord].
 // Example: pkg:npm/express@4.18.2
 func GeneratePURL(ctx context.Context, ir *claircore.IndexRecord) (packageurl.PackageURL, error) {
+	ctx, span := tracer.Start(ctx, "GeneratePURL")
+	defer span.End()
 	return packageurl.PackageURL{
 		Type:    PURLType,
 		Name:    ir.Package.Name,
@@ -29,6 +31,8 @@ func GeneratePURL(ctx context.Context, ir *claircore.IndexRecord) (packageurl.Pa
 // ParsePURL parses a Node.js PURL into a list of [claircore.IndexRecord]s.
 // The matcher needs the NormalizedVersion to be set.
 func ParsePURL(ctx context.Context, purl packageurl.PackageURL) ([]*claircore.IndexRecord, error) {
+	ctx, span := tracer.Start(ctx, "ParsePURL")
+	defer span.End()
 	v, err := semver.NewVersion(purl.Version)
 	if err != nil {
 		return nil, fmt.Errorf("nodejs: unable to parse version: %w", err)

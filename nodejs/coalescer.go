@@ -2,8 +2,8 @@ package nodejs
 
 import (
 	"context"
-	"github.com/quay/claircore"
 
+	"github.com/quay/claircore"
 	"github.com/quay/claircore/indexer"
 )
 
@@ -15,7 +15,9 @@ func NewCoalescer(_ context.Context) (indexer.Coalescer, error) {
 	return &coalescer{}, nil
 }
 
-func (c *coalescer) Coalesce(_ context.Context, ls []*indexer.LayerArtifacts) (*claircore.IndexReport, error) {
+func (c *coalescer) Coalesce(ctx context.Context, ls []*indexer.LayerArtifacts) (*claircore.IndexReport, error) {
+	_, span := tracer.Start(ctx, "coalescer.Coalesce")
+	defer span.End()
 	ir := &claircore.IndexReport{
 		Environments: map[string][]*claircore.Environment{},
 		Packages:     map[string]*claircore.Package{},

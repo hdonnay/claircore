@@ -66,6 +66,8 @@ type packageJSON struct {
 //
 // A return of (nil, nil) is expected if there's nothing found.
 func (s *Scanner) Scan(ctx context.Context, layer *claircore.Layer) ([]*claircore.Package, error) {
+	ctx, span := tracer.Start(ctx, "Scanner.Scan")
+	defer span.End()
 	defer trace.StartRegion(ctx, "Scanner.Scan").End()
 	trace.Log(ctx, "layer", layer.Hash.String())
 	slog.DebugContext(ctx, "start")
@@ -139,6 +141,8 @@ func (s *Scanner) Scan(ctx context.Context, layer *claircore.Layer) ([]*claircor
 }
 
 func packages(ctx context.Context, sys fs.FS) (out []string, err error) {
+	ctx, span := tracer.Start(ctx, "packages")
+	defer span.End()
 	return out, fs.WalkDir(sys, ".", func(p string, d fs.DirEntry, err error) error {
 		attrs := []slog.Attr{slog.String("file", p)}
 		switch {
