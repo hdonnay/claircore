@@ -1,19 +1,20 @@
 package oracle
 
 import (
-	"context"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/package-url/packageurl-go"
 
 	"github.com/quay/claircore"
+	"github.com/quay/claircore/test"
 	"github.com/quay/claircore/toolkit/types"
 )
 
 func TestRoundTripIndexRecordOracle(t *testing.T) {
 	t.Parallel()
-	ctx := context.Background()
+	ctx, span := tracer.Start(test.RootContext(t), t.Name())
+	defer span.End()
 
 	tests := []struct {
 		name string
@@ -50,6 +51,8 @@ func TestRoundTripIndexRecordOracle(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
+			ctx, span := tracer.Start(ctx, t.Name())
+			defer span.End()
 
 			p, err := GeneratePURL(ctx, tc.ir)
 			if err != nil {
@@ -69,7 +72,8 @@ func TestRoundTripIndexRecordOracle(t *testing.T) {
 
 func TestGeneratePURL(t *testing.T) {
 	t.Parallel()
-	ctx := context.Background()
+	ctx, span := tracer.Start(test.RootContext(t), t.Name())
+	defer span.End()
 	tests := []struct {
 		name string
 		ir   *claircore.IndexRecord
@@ -120,6 +124,8 @@ func TestGeneratePURL(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			ctx, span := tracer.Start(ctx, t.Name())
+			defer span.End()
 			got, err := GeneratePURL(ctx, tc.ir)
 			if err != nil {
 				t.Fatalf("GeneratePURL: %v", err)

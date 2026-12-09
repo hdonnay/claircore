@@ -9,7 +9,8 @@ import (
 
 func TestParse(t *testing.T) {
 	t.Parallel()
-	ctx := test.Logging(t)
+	ctx, span := tracer.Start(test.RootContext(t), t.Name())
+	defer span.End()
 	u, err := NewUpdater(-1)
 	if err != nil {
 		t.Fatal(err)

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/quay/claircore/test"
 )
 
 var (
@@ -87,6 +88,8 @@ Kernel \r on an \m
 )
 
 func TestDistributionScanner(t *testing.T) {
+	ctx, span := tracer.Start(test.RootContext(t), t.Name())
+	defer span.End()
 	table := []struct {
 		name    string
 		release Release
@@ -120,6 +123,8 @@ func TestDistributionScanner(t *testing.T) {
 	}
 	for _, tt := range table {
 		t.Run(tt.name, func(t *testing.T) {
+			_, span := tracer.Start(ctx, t.Name())
+			defer span.End()
 			scanner := DistributionScanner{}
 			dist := scanner.parse(bytes.NewBuffer(tt.file))
 			if !cmp.Equal(dist, releaseToDist(tt.release)) {
