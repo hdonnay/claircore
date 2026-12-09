@@ -8,7 +8,9 @@ import (
 	"github.com/quay/claircore/libvuln/driver"
 )
 
-func UpdaterSet(_ context.Context) (driver.UpdaterSet, error) {
+func UpdaterSet(ctx context.Context) (driver.UpdaterSet, error) {
+	_, span := tracer.Start(ctx, "UpdaterSet")
+	defer span.End()
 	us := driver.NewUpdaterSet()
 	for year, lim := 2007, time.Now().Year(); year <= lim; year++ {
 		u, err := NewUpdater(year)

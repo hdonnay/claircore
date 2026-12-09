@@ -36,6 +36,8 @@ var platformToDist = map[string]*claircore.Distribution{
 var _ driver.Parser = (*Updater)(nil)
 
 func (u *Updater) Parse(ctx context.Context, r io.ReadCloser) ([]*claircore.Vulnerability, error) {
+	ctx, span := tracer.Start(ctx, "Updater.Parse")
+	defer span.End()
 	slog.InfoContext(ctx, "starting parse")
 	defer r.Close()
 	root := oval.Root{}
