@@ -31,6 +31,8 @@ func NewCoalescer() *Coalescer {
 // the final package details found in the image. This method blocks and when its finished
 // the c.ir field will hold the final IndexReport
 func (c *Coalescer) Coalesce(ctx context.Context, layerArtifacts []*indexer.LayerArtifacts) (*claircore.IndexReport, error) {
+	ctx, span := tracer.Start(ctx, "Coalescer.Coalesce")
+	defer span.End()
 	distSearcher := NewDistSearcher(layerArtifacts)
 	packageSearcher := NewPackageSearcher(layerArtifacts)
 
@@ -65,13 +67,13 @@ func (c *Coalescer) Coalesce(ctx context.Context, layerArtifacts []*indexer.Laye
 			env := &claircore.Environment{}
 
 			// get the digest and index of the layer this pkg was introduced in.
-			introDigest, introIndex, err := packageSearcher.Search(pkg)
+			introDigest, introIndex, err := packageSearcher.Search(ctx, pkg)
 			if err != nil {
 				return nil, fmt.Errorf("search for package introduction info failed: %v", err)
 			}
 
 			// get the distribution associated with ths layer index
-			dist, err := distSearcher.Search(introIndex)
+			dist, err := distSearcher.Search(ctx, introIndex)
 			if err != nil {
 				return nil, fmt.Errorf("search for distribution to tag package failed: %v", err)
 			}

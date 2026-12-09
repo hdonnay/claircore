@@ -1,6 +1,7 @@
 package linux
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/quay/claircore"
@@ -29,7 +30,9 @@ func NewDistSearcher(artifacts []*indexer.LayerArtifacts) DistSearcher {
 	return DistSearcher{dists}
 }
 
-func (ds DistSearcher) Search(n int) (*claircore.Distribution, error) {
+func (ds DistSearcher) Search(ctx context.Context, n int) (*claircore.Distribution, error) {
+	_, span := tracer.Start(ctx, "DistSearcher.Search")
+	defer span.End()
 	if n >= len(ds.dists) || n < 0 {
 		return nil, fmt.Errorf("provided manifest contains %d layers. %d is out of bounds", len(ds.dists), n)
 	}

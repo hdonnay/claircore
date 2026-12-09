@@ -1,6 +1,8 @@
 package linux
 
 import (
+	"context"
+
 	"github.com/quay/claircore"
 	"github.com/quay/claircore/indexer"
 )
@@ -47,7 +49,9 @@ func NewPackageSearcher(layerArtifacts []*indexer.LayerArtifacts) PackageSearche
 }
 
 // Search returns the layer hash and index a package was introduced in.
-func (pi *PackageSearcher) Search(pkg *claircore.Package) (*claircore.Digest, int, error) {
+func (pi *PackageSearcher) Search(ctx context.Context, pkg *claircore.Package) (*claircore.Digest, int, error) {
+	_, span := tracer.Start(ctx, "PackageSearcher.Search")
+	defer span.End()
 	key := keyify(pkg)
 	entry, ok := pi.m[key]
 	if !ok {
