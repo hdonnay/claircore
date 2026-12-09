@@ -1,8 +1,8 @@
 package oracle
 
 import (
-	"bytes"
 	"context"
+	"io/fs"
 	"log/slog"
 	"regexp"
 	"runtime/trace"
@@ -86,16 +86,26 @@ func (ds *DistributionScanner) Scan(ctx context.Context, l *claircore.Layer) ([]
 	defer trace.StartRegion(ctx, "Scanner.Scan").End()
 	slog.DebugContext(ctx, "start")
 	defer slog.DebugContext(ctx, "done")
-	files, err := l.Files(osReleasePath, issuePath)
+
+	sys, err := l.FS()
 	if err != nil {
+		return nil, err
+	}
+	var b []byte
+	for _, p := range []string{osReleasePath, issuePath} {
+		b, err = fs.ReadFile(sys, p)
+		if err == nil {
+			break
+		}
+	}
+	if b == nil {
 		slog.DebugContext(ctx, "didn't find an os-release or issues file")
 		return nil, nil
 	}
-	for _, buff := range files {
-		dist := ds.parse(buff)
-		if dist != nil {
-			return []*claircore.Distribution{dist}, nil
-		}
+
+	dist := ds.parse(b)
+	if dist != nil {
+		return []*claircore.Distribution{dist}, nil
 	}
 	return []*claircore.Distribution{}, nil
 }
@@ -104,9 +114,9 @@ func (ds *DistributionScanner) Scan(ctx context.Context, l *claircore.Layer) ([]
 // distribution if it exists.
 //
 // separated into its own method to aid testing.
-func (ds *DistributionScanner) parse(buff *bytes.Buffer) *claircore.Distribution {
+func (ds *DistributionScanner) parse(b []byte) *claircore.Distribution {
 	for _, ur := range oracleRegexes {
-		if ur.regexp.Match(buff.Bytes()) {
+		if ur.regexp.Match(b) {
 			return releaseToDist(ur.release)
 		}
 	}

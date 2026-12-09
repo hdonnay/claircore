@@ -1,10 +1,10 @@
 package oracle
 
 import (
-	"bytes"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+
 	"github.com/quay/claircore/test"
 )
 
@@ -126,7 +126,7 @@ func TestDistributionScanner(t *testing.T) {
 			_, span := tracer.Start(ctx, t.Name())
 			defer span.End()
 			scanner := DistributionScanner{}
-			dist := scanner.parse(bytes.NewBuffer(tt.file))
+			dist := scanner.parse(tt.file)
 			if !cmp.Equal(dist, releaseToDist(tt.release)) {
 				t.Fatalf("%v", cmp.Diff(dist, releaseToDist(tt.release)))
 			}
