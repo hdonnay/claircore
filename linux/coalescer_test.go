@@ -10,7 +10,8 @@ import (
 )
 
 func TestCoalescer(t *testing.T) {
-	ctx := test.Logging(t)
+	ctx, span := tracer.Start(test.RootContext(t), t.Name())
+	defer span.End()
 	coalescer := &Coalescer{
 		ir: &claircore.IndexReport{
 			Environments:  map[string][]*claircore.Environment{},
