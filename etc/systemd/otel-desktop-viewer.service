@@ -1,0 +1,36 @@
+# This unit is provided for developers to make use of the telemetry signals wired through our tests.
+#
+# Binaries for otel-desktop-viewer can be found here: https://github.com/CtrlSpice/otel-desktop-viewer/releases/latest
+#
+# Once the binary placed in one's path, this unit can be enabled via:
+#
+#     systemctl --user link `realpath otel-desktop-viewer.service`
+#     systemctl --user enable --now otel-desktop-viewer
+#
+# The UI should now be available at http://localhost:4380.
+#
+# Setting the exporter environment variables should now enable testing code to emit telemetry:
+#
+#     export OTEL_{LOG,METRIC,TRACE}S_EXPORTER=otlp
+#
+# The service can be removed via `systemctl disable`;
+# doing so will require running the `systemctl link` command again.
+# Data can be cleaned up via `systemctl clean`:
+#
+#     systemctl --user clean --what=state otel-desktop-viewer
+[Unit]
+Description=OpenTelemetry viewer service
+Documentation=https://github.com/CtrlSpice/otel-desktop-viewer
+Documentation=https://github.com/CtrlSpice/otel-desktop-viewer/tree/main/docs
+
+[Service]
+NoNewPrivileges=true
+Type=exec
+RuntimeDirectory=%N
+StateDirectory=%N
+WorkingDirectory=%t/%N
+ExecCondition=/usr/bin/env which otel-desktop-viewer
+ExecStart=/usr/bin/env otel-desktop-viewer --db %S/%N/telemetry.duckdb --open-browser=false --browser-port 4380
+
+[Install]
+WantedBy=default.target
